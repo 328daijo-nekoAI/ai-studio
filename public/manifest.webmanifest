@@ -1,0 +1,14 @@
+{
+  "name": "AIスタジオ",
+  "short_name": "AIスタジオ",
+  "description": "自分専用のAIチャット",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "lang": "ja",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

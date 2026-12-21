@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        INSTALL_CLAUDE: "0"      # Claude Code を使うなら "1"
+    # 自分のPCだけで使うなら 127.0.0.1 のまま。外に出すときは Caddy / Tailscale 経由にする
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      # 8文字以上の強いパスワードに変える（弱いと起動しません）
+      APP_PASSWORD: "ここを強いパスワードに"
+      SERVER_MODE: "1"
+      DATA_DIR: "/data"
+      # HTTPSのリバースプロキシ(Caddy等)の後ろに置くとき
+      # TRUST_PROXY: "1"
+      # PUBLIC_URL: "https://ai.example.com"
+      # --- 無料の頭脳（どれか1つあれば動く）---
+      # GROQ_API_KEY: ""
+      # GEMINI_API_KEY: ""
+      # OPENROUTER_API_KEY: ""
+      # DEFAULT_ENGINE: "groq"
+      # --- Claude Code（サブスク。自分専用）---
+      # CLAUDE_CODE_OAUTH_TOKEN: ""   # claude setup-token で作る
+      # --- LINE ---
+      # LINE_CHANNEL_SECRET: ""
+      # LINE_CHANNEL_ACCESS_TOKEN: ""
+      # LINE_OWNER_USER_ID: ""        # LINEで /id と送ると分かる
+      # --- 同じホストの Ollama ---
+      # OLLAMA_URL: "http://host.docker.internal:11434"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ai-studio-data:/data
+    restart: unless-stopped
+
+volumes:
+  ai-studio-data:

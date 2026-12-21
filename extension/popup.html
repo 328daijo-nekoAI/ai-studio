@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px/1.5 system-ui, sans-serif; width: 300px; padding: 12px; margin: 0; }
+  h1 { font-size: 14px; margin: 0 0 8px; }
+  label { display: block; font-size: 12px; color: #555; margin-top: 8px; }
+  input { width: 100%; box-sizing: border-box; padding: 5px 6px; font: inherit; }
+  button { margin-top: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .status { margin-top: 10px; font-size: 12px; }
+  .ok { color: #0a7a35; }
+  .ng { color: #b3261e; }
+  p { margin: 8px 0 0; font-size: 11px; color: #666; }
+</style>
+</head>
+<body>
+  <h1>AIスタジオ Bridge</h1>
+  <label>サーバーのURL</label>
+  <input id="server" placeholder="http://localhost:8787">
+  <label>拡張トークン（パスワードを設定している場合は必須。画面の「セキュリティ」で作れます）</label>
+  <input id="token" placeholder="パスワード未設定なら空でOK">
+  <button id="save">保存して接続テスト</button>
+  <div class="status" id="status">未確認</div>
+  <p>この拡張は、AIスタジオの「ブラウザ」ツールがONのときだけ操作されます。使わないときは無効にしてください。</p>
+  <script src="popup.js"></script>
+</body>
+</html>

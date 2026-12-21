@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIスタジオ</title>
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">AI</div>
+      <div>
+        <div class="brand-name" id="brandName">AIスタジオ</div>
+        <div class="brand-sub">機能とツールを足して育てる</div>
+      </div>
+      <button class="icon-btn close" id="closeSidebar" aria-label="閉じる">×</button>
+    </div>
+
+    <details class="card" id="card-engine" open>
+      <summary><h2>頭脳</h2></summary>
+      <div class="card-body">
+        <select id="engine" class="field" aria-label="使う頭脳"></select>
+        <div class="engine-list" id="engineList"></div>
+      </div>
+    </details>
+
+    <details class="card" id="card-jobs" open>
+      <summary><h2>作業</h2></summary>
+      <div class="card-body">
+        <label class="switch-row">
+          <span>同時に動かす数</span>
+          <select id="parallel" class="field tiny" aria-label="同時に動かす数">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </label>
+        <div class="learn-stats" id="jobStats">動いている 0 / 順番待ち 0</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="notifyAllow">通知を許可</button>
+        </div>
+        <p class="hint" id="notifyHint">画面を見ていないときに作業が終わったら、お知らせします。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-features">
+      <summary><h2>機能</h2></summary>
+      <div class="card-body">
+        <div id="featureList" class="feature-list"></div>
+        <p class="hint">features/ にファイルを足すと増えます。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-tools">
+      <summary><h2>ツール</h2></summary>
+      <div class="card-body">
+        <div id="toolList" class="feature-list"></div>
+        <p class="hint">ONにしたツールは、AIが必要と判断したときに実行されます。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-screen">
+      <summary><h2>画面（PC）</h2></summary>
+      <div class="card-body">
+        <img id="shotImg" class="shot" alt="最新の画面" style="display:none">
+        <div class="learn-stats" id="shotInfo">まだ画面がありません</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="shotTake">画面を取る</button>
+        </div>
+        <label class="switch-row">
+          <span>AIに画面を渡す</span>
+          <span class="switch">
+            <input type="checkbox" id="seeScreen">
+            <span></span>
+          </span>
+        </label>
+        <div class="learn-stats" id="extStatus">Chrome拡張: 未確認</div>
+        <p class="hint">PC操作とブラウザ操作のツールは、ふだんはOFFです。使うときだけONにしてください。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-plugins">
+      <summary><h2>プラグイン</h2></summary>
+      <div class="card-body">
+        <p class="hint off-note" id="pluginOff" hidden>このサーバーではプラグインは無効です</p>
+        <div id="pluginList" class="plugin-list"></div>
+        <div id="pluginPending"></div>
+        <div id="pluginTools">
+          <div class="row" style="margin-top:8px">
+            <button class="btn" id="pluginNew">コードを書いて追加</button>
+          </div>
+          <div id="pluginEditor" class="editor" hidden>
+            <input id="pluginId" class="field" placeholder="id（英数字と - _）">
+            <textarea id="pluginCode" class="field code" rows="14" spellcheck="false"></textarea>
+            <div class="row">
+              <button class="btn primary" id="pluginSave">保存</button>
+              <button class="btn ghost" id="pluginCancel">閉じる</button>
+            </div>
+            <p class="hint">保存するとすぐ読み込まれます。このコードはサーバー上で実行されます。</p>
+          </div>
+        </div>
+        <div id="pluginErrors" class="errors"></div>
+      </div>
+    </details>
+
+    <details class="card" id="card-learn">
+      <summary><h2>学習</h2></summary>
+      <div class="card-body">
+        <div class="learn-stats" id="learnStats"></div>
+        <label class="switch-row">
+          <span>同じ質問はAIを使わず実行</span>
+          <span class="switch">
+            <input type="checkbox" id="learnReplay">
+            <span></span>
+          </span>
+        </label>
+        <ul id="learnList" class="list"></ul>
+        <div class="row" style="margin-top:8px">
+          <a class="btn ghost" id="learnExport" href="/api/learn/export">学習データを書き出す</a>
+          <button class="btn ghost danger" id="learnClear">全部消す</button>
+        </div>
+        <p class="hint">うまくいったツールの順番を覚えて、次の質問のヒントにします。AIそのものは変わりません。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-memo">
+      <summary><h2>記憶</h2></summary>
+      <div class="card-body">
+        <div class="row">
+          <select id="memoKind" class="field small">
+            <option value="person">人</option>
+            <option value="fact" selected>事実</option>
+            <option value="preference">好み</option>
+          </select>
+          <input id="memoSubject" class="field small" placeholder="対象">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="memoLine" class="field" placeholder="1行の事実" style="flex:1">
+          <button class="btn" id="memoAdd">追加</button>
+        </div>
+        <ul id="memoList" class="list"></ul>
+      </div>
+    </details>
+
+    <details class="card" id="card-rules">
+      <summary><h2>返答ルール</h2></summary>
+      <div class="card-body">
+        <div class="row">
+          <input id="ruleSituation" class="field small" placeholder="場面">
+          <input id="ruleBody" class="field small" placeholder="返し方">
+          <button class="btn" id="ruleAdd">追加</button>
+        </div>
+        <ul id="ruleList" class="list"></ul>
+      </div>
+    </details>
+
+    <details class="card" id="card-notes">
+      <summary><h2>ノート</h2></summary>
+      <div class="card-body">
+        <ul id="noteList" class="list"></ul>
+        <p class="hint">AIが「note」ツールで書き残したメモです。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-glossary">
+      <summary><h2>用語集</h2></summary>
+      <div class="card-body">
+        <div class="row">
+          <input id="glTerm" class="field small" placeholder="言葉">
+          <input id="glMeaning" class="field small" placeholder="意味">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="glAdd">追加</button>
+          <button class="btn" id="glLookup">調べる</button>
+        </div>
+        <p class="hint" id="glResult"></p>
+        <ul id="glList" class="list"></ul>
+        <p class="hint">「調べる」は、言葉だけ入れて押すとWikipediaで意味を探します。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-auto">
+      <summary><h2>自動応答</h2></summary>
+      <div class="card-body">
+        <select id="arMatch" class="field">
+          <option value="exact">ぴったり同じ</option>
+          <option value="contains" selected>含む</option>
+          <option value="start">始まる</option>
+          <option value="regex">正規表現</option>
+        </select>
+        <input id="arPattern" class="field" placeholder="来た言葉" style="margin-top:8px">
+        <textarea id="arReply" class="field" rows="2" placeholder="返す言葉" style="margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="arAdd">追加</button></div>
+        <p class="hint">返す言葉には {date} {time} {weekday} が使えます。当てはまると、AIを使わずすぐ返します。</p>
+        <ul id="arList" class="list"></ul>
+      </div>
+    </details>
+
+    <details class="card" id="card-templates">
+      <summary><h2>テンプレート</h2></summary>
+      <div class="card-body">
+        <input id="tpTitle" class="field" placeholder="題名">
+        <textarea id="tpText" class="field" rows="3" placeholder="本文" style="margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="tpAdd">追加</button></div>
+        <ul id="tpList" class="list"></ul>
+        <p class="hint">★をつけたものは、入力欄の上に並びます。押すと入力欄に入ります。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-security">
+      <summary><h2>セキュリティ</h2></summary>
+      <div class="card-body" id="secBody"><p class="hint">読み込み中…</p></div>
+    </details>
+
+    <details class="card" id="card-audit">
+      <summary><h2>操作ログ</h2></summary>
+      <div class="card-body">
+        <div class="row">
+          <select id="auditCat" class="field small" aria-label="種類">
+            <option value="">すべて</option>
+            <option value="auth">ログイン（auth）</option>
+            <option value="security">セキュリティ（security）</option>
+            <option value="tool">ツール（tool）</option>
+            <option value="feature">機能（feature）</option>
+            <option value="plugin">プラグイン（plugin）</option>
+            <option value="engine">頭脳（engine）</option>
+            <option value="screen">画面（screen）</option>
+            <option value="settings">設定（settings）</option>
+            <option value="job">作業（job）</option>
+          </select>
+          <button class="btn" id="auditReload">更新</button>
+          <a class="btn ghost" href="/api/audit/export" download>書き出す</a>
+        </div>
+        <div id="auditList" class="audit-list"></div>
+      </div>
+    </details>
+
+    <details class="card" id="card-backup">
+      <summary><h2>バックアップ</h2></summary>
+      <div class="card-body">
+        <p class="hint">サーバーに保存したもの（1日1回・アップデートの前に自動。新しい20個まで。⬇=ダウンロード ↩=戻す）</p>
+        <ul id="backupList" class="list"></ul>
+        <div class="row">
+          <button class="btn primary" id="backupNow">今すぐ保存</button>
+        </div>
+        <p class="hint">スマホやPCに持っておく・そこから戻す</p>
+        <div class="row">
+          <button class="btn" id="backupBtn">ダウンロード</button>
+          <button class="btn" id="restoreBtn">ファイルから戻す</button>
+          <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint">記憶・ルール・ノート・設定・用語集・自動応答・テンプレート・会話を保存します。パスワードや二段階認証の秘密は入りません。</p>
+      </div>
+    </details>
+
+    <details class="card" id="card-update">
+      <summary><h2>アップデート</h2></summary>
+      <div class="card-body">
+        <div id="updateBox"></div>
+      </div>
+    </details>
+
+    <div class="side-foot">
+      <button class="btn ghost" id="logoutBtn" hidden>ログアウト</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" id="openSidebar" aria-label="メニュー">≡</button>
+      <div class="topbar-title">
+        <span id="engineName">AIスタジオ</span>
+        <span class="dot" id="engineDot"></span>
+      </div>
+      <button class="btn lock-btn" id="lockBtn" hidden aria-label="危ない操作の確認">🔒 確認する</button>
+      <button class="btn ghost" id="clearChat">会話を消す</button>
+    </header>
+
+    <div id="banners" class="banners"></div>
+
+    <div class="chat" id="chat">
+      <div class="empty" id="empty">
+        <div class="empty-inner">
+          <h1>何を話しますか</h1>
+          <p>左の「ツール」で使えるものを選ぶと、できることが増えます。</p>
+          <div class="chips">
+            <button class="chip" data-fill="(1234*56)+78 を計算して" data-tool="calc">計算ツールを試す</button>
+            <button class="chip" data-fill="Wikipediaで「琵琶湖」を調べて" data-tool="wikipedia">検索ツールを試す</button>
+            <button class="chip" data-fill="今日の日付と曜日は？">時計を試す</button>
+            <button class="chip" data-fill="メモを1つ覚えて：好きな言語はPython" data-tool="note">メモを頼む</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="composer-wrap">
+        <div class="tpl-chips" id="tplChips" hidden></div>
+        <div class="composer-inner">
+          <textarea id="input" rows="1" placeholder="メッセージを入力（Ctrl/⌘ + Enter で送信）" aria-label="メッセージ"></textarea>
+          <button class="star" id="tplSave" type="button" aria-label="今の文をテンプレートに保存" title="今の文をテンプレートに保存">★</button>
+          <button class="send" id="send" type="submit" aria-label="送信">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>
+          </button>
+        </div>
+        <div class="composer-meta">
+          <label class="multi"><input type="checkbox" id="multi"> 1行ずつ別の作業として送る</label>
+          <span id="status"></span>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="modal" hidden>
+  <form class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <p id="modalHelp" class="modal-help"></p>
+    <input id="modalInput" class="field big" autocomplete="off">
+    <p id="modalMsg" class="error" role="alert"></p>
+    <div class="modal-actions">
+      <button type="submit" class="btn primary" id="modalOk">OK</button>
+      <button type="button" class="btn ghost" id="modalExtra" hidden></button>
+      <button type="button" class="btn ghost" id="modalCancel">やめる</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

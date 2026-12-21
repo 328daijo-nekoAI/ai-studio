@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "AIスタジオ Bridge",
+  "version": "0.2.0",
+  "description": "AIスタジオのサーバーとつないで、いまのタブを読む・操作する",
+  "permissions": ["tabs", "scripting", "storage", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "AIスタジオ Bridge" }
+}

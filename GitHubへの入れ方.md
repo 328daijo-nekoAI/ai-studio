@@ -5,6 +5,8 @@ GitHub にAIスタジオを置いておくと、あとは画面の「アップ�
 
 用意するもの: PC（Windows）、ブラウザ（Chrome か Edge）、GitHub のアカウント（`328daijo-nekoAI`）
 
+> **すでに前の版を入れた人へ**: 新しい zip の中身を、同じように「Add file」→「Upload files」でドラッグして上書きしてください（新しく `serv00` フォルダが増えています）。
+
 ---
 
 ## 1. zip を展開する
@@ -16,7 +18,7 @@ GitHub にAIスタジオを置いておくと、あとは画面の「アップ�
 ## 2. GitHub に空のリポジトリを作る
 
 1. ブラウザで https://github.com を開いてログイン
-2. 右上の「＋」→「New repository」
+2. 右上の「＋」→「**New repository**」（「Import repository」ではありません）
 3. 次のように入れる
    - Repository name: **`ai-studio`**
    - **Public（公開）** か **Private（非公開）** を選ぶ（下の「どちらにする？」）
@@ -24,8 +26,8 @@ GitHub にAIスタジオを置いておくと、あとは画面の「アップ�
 4. 「Create repository」を押す
 
 > **どちらにする？**
-> - **Public（公開）**: いちばん簡単。コードは誰でも見られますが、パスワードやAPIキーはコードに入っていません（alwaysdata の設定に入れるので）
-> - **Private（非公開）**: 自分だけ見られる。ただし、alwaysdata 用に「読み取り専用のトークン」を1つ作る手間が増えます（下の 5.）
+> - **Public（公開）**: いちばん簡単。コードは誰でも見られますが、パスワードやAPIキーはコードに入っていません（サーバーの設定ファイルに入れるので）
+> - **Private（非公開）**: 自分だけ見られる。ただし「読み取り専用のトークン」を1つ作る手間が増えます（下の 4.）
 
 ## 3. ファイルを入れる（ドラッグするだけ）
 
@@ -40,21 +42,9 @@ GitHub にAIスタジオを置いておくと、あとは画面の「アップ�
    - `ai-studio/server.mjs` のように1つ奥に入ってしまっても動きますが、できれば上の階層に
 
 > 60ファイルほどなので、一度に入ります（GitHub のブラウザからは1回100ファイルまで）。
+> `.gitignore` と `.dockerignore`（名前が「.」で始まるもの）は入らないことがありますが、無くても動きます。
 
-## 4. alwaysdata に「ここから取ってきて」と教える
-
-alwaysdata の管理画面 → Web → Sites → AIスタジオのサイトの設定 → **Environment** に、次を**足す**（スペースで区切る）
-
-```
-UPDATE_REPO=328daijo-nekoAI/ai-studio
-```
-
-- Command が `node /home/アカウント名/app/start.mjs` になっているかも確認（`server.mjs` ではなく `start.mjs`）
-- 保存したら、サイトを再起動（Restart）
-
-**公開（Public）にした人はここで終わり。** 非公開にした人は 5. へ。
-
-## 5. （非公開のときだけ）読み取り専用のトークンを作る
+## 4. （非公開のときだけ）読み取り専用のトークンを作る
 
 1. GitHub の右上の自分のアイコン →「Settings」
 2. 左のいちばん下「Developer settings」→「Personal access tokens」→「**Fine-grained tokens**」
@@ -66,15 +56,19 @@ UPDATE_REPO=328daijo-nekoAI/ai-studio
    - それ以外は触らない
 4. 「Generate token」→ 出てきた文字（`github_pat_…`）をコピー
    - ⚠ この画面を閉じると二度と見られません。チャットなどには貼らないでください
-5. alwaysdata の Environment に足す:
-   ```
-   UPDATE_TOKEN=コピーした文字
-   ```
-6. サイトを再起動
+5. このトークンは、あとで Serv00 で2回使います（`git clone` のパスワードと、`setup.sh` に聞かれたとき）。
+   それまで、パスワード管理アプリなど**人に見られない所**に一時的に保存してください
+
+## 5. サーバー（Serv00）に「ここから取ってきて」と教える
+
+Serv00 では、`setup.sh` が「アップデートの取り先」と「トークン」を聞いてくるので、答えるだけです。
+手順は `はじめに読む.md`（または `DEPLOY.md` の「D. Serv00」）を見てください。
+
+（alwaysdata など、設定画面のあるサーバーでは、環境変数 `UPDATE_REPO=328daijo-nekoAI/ai-studio` と `UPDATE_TOKEN=…` を入れます）
 
 ## 6. 動くか確かめる
 
-1. スマホで `https://アカウント名.alwaysdata.net` を開いてログイン
+1. スマホで `https://ログイン名.serv00.net` を開いてログイン
 2. 左の「アップデート」カードを開く →「アップデート」ボタン
 3. 最初は「いまの版: 不明」なので、新しい版として入れ直しが1回走ります（中身は同じ。数十秒つながりません）
 4. 終わったら「いまの版」に日付が出ます。もう一度押して「いまの版が最新です」と出ればOK

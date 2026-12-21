@@ -17,6 +17,29 @@ const PREV = path.join(UPD, 'prev');
 const MARK = path.join(UPD, 'just-updated.json');
 const RESTART_CODE = 75;
 
+// data/config.env があれば、そこに書いた設定（APP_PASSWORD=… など）を読み込む。
+// 設定画面のないサーバー（Serv00 など）用。すでに環境変数にあるものはそちらが優先。
+function loadConfigEnv() {
+  const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data');
+  const file = path.join(dataDir, 'config.env');
+  if (!existsSync(file)) return;
+  let n = 0;
+  for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+    if (!m) continue;
+    let v = m[2].trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+    if (process.env[m[1]] === undefined) {
+      process.env[m[1]] = v;
+      n++;
+    }
+  }
+  console.log(`[起動役] ${file} から ${n} 個の設定を読みました`);
+}
+loadConfigEnv();
+
 let child = null;
 let stopping = false;
 let delay = 1000;

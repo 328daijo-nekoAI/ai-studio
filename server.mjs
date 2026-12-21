@@ -1261,7 +1261,9 @@ await mkdir(PLUGINS, { recursive: true });
 await auth.initAuth();
 
 const loopback = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
-if (!loopback && process.env.ALLOW_NO_AUTH !== '1') {
+// 127.0.0.1 で待ち受けていても、前に中継（Serv00 の proxy、Caddy など）があれば外から届く
+const exposed = !loopback || TRUST_PROXY || !!process.env.PUBLIC_URL || !!process.env.ALLOWED_HOSTS;
+if (exposed && process.env.ALLOW_NO_AUTH !== '1') {
   if (!auth.authEnabled()) {
     console.error('外から届くアドレス（HOST=' + HOST + '）なのにパスワードがありません。APP_PASSWORD を設定してください。\n家の中だけで使うなら ALLOW_NO_AUTH=1 で起動できます。');
     process.exit(1);

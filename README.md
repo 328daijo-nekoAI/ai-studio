@@ -39,6 +39,7 @@ docker-compose.yml サーバー用の起動設定
 DEPLOY.md          無料でいつでも使える場所に置く方法・LINE設定・環境変数
 TODO.md            まだ入っていない機能
 reset-security.mjs ログインできなくなったときの復旧
+serv00/            Serv00 用の設定・起動・停止スクリプト
 jobs.mjs           作業の待ち行列（並列・中止）
 updater.mjs        アップデート（GitHubから取って確かめて入れ替える）
 start.mjs          起動役（アップデート後の起動し直し・失敗時に前の版へ戻す）

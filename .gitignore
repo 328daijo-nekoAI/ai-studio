@@ -1,0 +1,5 @@
+data/
+.update/
+node_modules/
+*.tmp
+*.broken-*

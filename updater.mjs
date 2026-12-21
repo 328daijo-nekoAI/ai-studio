@@ -169,7 +169,8 @@ export function createUpdater({ root, dataDir, isIdle, audit, notify, restart, l
 
   // 別のデータ置き場・別のポートで、試しに起動してみる
   async function smokeTest(dir) {
-    const port = await freePort();
+    // Serv00 など、決めたポートしか使えない所では UPDATE_TEST_PORT に予約したポートを入れる
+    const port = Number(process.env.UPDATE_TEST_PORT) || (await freePort());
     const tmpData = path.join(os.tmpdir(), 'ai-studio-try-' + crypto.randomBytes(4).toString('hex'));
     const env = {
       PATH: process.env.PATH || '',
